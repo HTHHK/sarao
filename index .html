@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sara Zhongwen - تحويل الصينية للعربية</title>
+    <style>
+        /* التنسيقات الأساسية */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4; /* خلفية خفيفة */
+            color: #333;
+            margin: 0;
+            padding: 0;
+            text-align: right;
+            direction: rtl;
+        }
+
+        /* تنسيق الهيدر باللونين البينك والأسود */
+        header {
+            background-color: #FF69B4; /* لون بينك حار */
+            color: black;
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 5px solid black;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            color: black; /* عنوان باللون الأسود */
+        }
+
+        /* تنسيق الحاوية الرئيسية */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* تنسيق خانة الإدخال وزر البحث */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-direction: row-reverse; /* لترتيب العناصر بشكل صحيح في RTL */
+        }
+
+        #chineseInput {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 2px solid #FF69B4;
+            border-radius: 5px;
+            font-size: 1.2em;
+            text-align: right;
+        }
+
+        #convertButton {
+            padding: 10px 20px;
+            background-color: black;
+            color: #FF69B4; /* النص باللون البينك */
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #convertButton:hover {
+            background-color: #333;
+            color: white;
+        }
+
+        /* تنسيق منطقة النتائج */
+        #resultArea {
+            padding: 15px;
+            border: 1px dashed #FF69B4;
+            background-color: #fff0f5; /* بينك فاتح جداً للخلفية */
+            border-radius: 5px;
+            min-height: 100px;
+        }
+
+        #resultArea h3 {
+            color: black;
+            border-bottom: 2px solid #FF69B4;
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+
+        #resultArea p {
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .pinyin {
+            font-weight: bold;
+            color: #d81b60; /* بينك أغمق */
+            display: block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Sara Zhongwen سارة جونج وِن</h1>
+        <p>مترجم الأحرف الصينية للعربية والنطق (بين يين)</p>
+    </header>
+
+    <div class="container">
+        <h2>أدخل الرمز الصيني هنا:</h2>
+
+        <div class="input-group">
+            <input type="text" id="chineseInput" placeholder="أدخل رمزًا صينيًا واحدًا أو كلمة (مثال: 你好)" maxlength="10">
+            <button id="convertButton" onclick="convertChinese()">ترجمة</button>
+        </div>
+
+        <div id="resultArea">
+            <h3>النتائج:</h3>
+            <p>سيظهر المعنى والنطق (البين يين) للرمز المدخل هنا.</p>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة بيانات محدودة (يمكن توسيعها)
+        const dictionary = {
+            "你": { arabic: "أنت/أنتِ", pinyin: "nǐ" },
+            "好": { arabic: "جيد/حسن", pinyin: "hǎo" },
+            "爱": { arabic: "حب", pinyin: "ài" },
+            "中": { arabic: "وسط/منتصف", pinyin: "zhōng" },
+            "国": { arabic: "بلد/دولة", pinyin: "guó" },
+            "你好": { arabic: "مرحباً", pinyin: "nǐ hǎo" },
+            "中国": { arabic: "الصين", pinyin: "zhōng guó" }
+        };
+
+        function convertChinese() {
+            const input = document.getElementById('chineseInput').value.trim();
+            const resultArea = document.getElementById('resultArea');
+
+            if (!input) {
+                resultArea.innerHTML = "<h3>النتائج:</h3><p>الرجاء إدخال رمز صيني.</p>";
+                return;
+            }
+
+            // محاولة مطابقة الكلمة بالكامل أولاً
+            if (dictionary[input]) {
+                const item = dictionary[input];
+                resultArea.innerHTML = `
+                    <h3>نتائج البحث لـ: ${input}</h3>
+                    <p><strong>المعنى العربي:</strong> ${item.arabic}</p>
+                    <p class="pinyin"><strong>النطق (Pinyin):</strong> ${item.pinyin}</p>
+                `;
+            } else {
+                // محاولة تحليل كل حرف على حدة إذا لم توجد مطابقة للكلمة كاملة
+                let outputHTML = `<h3>تحليل الرموز لـ: ${input}</h3>`;
+                let foundMatch = false;
+
+                for (const char of input) {
+                    if (dictionary[char]) {
+                        const item = dictionary[char];
+                        outputHTML += `
+                            <p>
+                                <strong>الرمز:</strong> ${char} <br>
+                                <strong>المعنى:</strong> ${item.arabic} <br>
+                                <span class="pinyin">النطق: ${item.pinyin}</span>
+                            </p>
+                            <hr style="border-top: 1px dotted #FF69B4;">
+                        `;
+                        foundMatch = true;
+                    }
+                }
+
+                if (!foundMatch && input.length > 0) {
+                    resultArea.innerHTML = `<h3>النتائج:</h3><p>لم يتم العثور على معنى لـ "${input}" في قاعدة البيانات الحالية.</p>`;
+                } else if (foundMatch) {
+                     // إزالة آخر فاصل بعد إضافة كل الرموز
+                    resultArea.innerHTML = outputHTML.slice(0, -42); 
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
